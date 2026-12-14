@@ -1,0 +1,33 @@
+plugins { id 'java' }
+
+group = 'ru.testautomation'
+version = '1.0.0'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.55.0'
+    testImplementation 'org.testng:testng:7.12.0'
+}
+
+tasks.withType(Test).configureEach {
+    useTestNG()
+    ['web.baseUrl', 'web.headless'].each { key ->
+        systemProperty key, System.getProperty(key, '')
+    }
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat 'short'
+    }
+}
+
+tasks.named('test', Test) {
+    description = 'Runs the Kinopoisk web UI tests.'
+    useTestNG { includeGroups 'web' }
+}
+
+
