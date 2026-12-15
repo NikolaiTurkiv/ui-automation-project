@@ -17,11 +17,15 @@ dependencies {
 tasks.withType(Test).configureEach {
     useTestNG()
     ['web.baseUrl', 'web.headless'].each { key ->
-        systemProperty key, System.getProperty(key, '')
+        def value = System.getProperty(key)
+        if (value != null) {
+            systemProperty key, value
+        }
     }
     testLogging {
         events 'passed', 'skipped', 'failed'
         exceptionFormat 'short'
+        showStandardStreams = true
     }
 }
 

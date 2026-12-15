@@ -6,8 +6,11 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import java.util.logging.Logger;
+import ru.testautomation.logging.TestLog;
 
 public class KinopoiskFilmPage {
+    private static final Logger LOGGER = TestLog.getLogger(KinopoiskFilmPage.class);
     private final WebDriver driver;
     private final WebDriverWait wait;
     private final By headings = By.cssSelector("h1");
@@ -19,16 +22,22 @@ public class KinopoiskFilmPage {
     }
 
     public String title() {
+        LOGGER.info("Шаг: ожидаю заголовок карточки фильма");
         List<WebElement> visibleHeadings = wait.until(d -> {
             List<WebElement> found = d.findElements(headings).stream().filter(WebElement::isDisplayed).toList();
             return found.isEmpty() ? null : found;
         });
-        return visibleHeadings.get(0).getText().trim();
+        String title = visibleHeadings.get(0).getText().trim();
+        LOGGER.info(() -> "Шаг: заголовок карточки — «" + title + "»");
+        return title;
     }
 
     public boolean hasFilmInformation() {
-        return wait.until(d -> d.findElements(filmMetadata).stream()
+        LOGGER.info("Шаг: ожидаю отображение рейтинга или информации о фильме");
+        boolean present = wait.until(d -> d.findElements(filmMetadata).stream()
                 .anyMatch(element -> element.isDisplayed() && !element.getText().isBlank()));
+        LOGGER.info(() -> "Шаг: информация о фильме " + (present ? "отображается" : "не найдена"));
+        return present;
     }
 }
 
