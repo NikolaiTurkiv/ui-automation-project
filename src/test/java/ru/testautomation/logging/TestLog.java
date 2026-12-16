@@ -14,15 +14,19 @@ public final class TestLog {
 
     static {
         try {
-            Path logDirectory = Path.of("build", "logs");
+            Path logFile = Path.of(System.getProperty("test.logFile", "build/logs/ui-test.log"));
+            Path logDirectory = logFile.getParent();
+            if (logDirectory != null) {
             Files.createDirectories(logDirectory);
-            FileHandler fileHandler = new FileHandler(logDirectory.resolve("web-test.log").toString(), true);
+            }
+            FileHandler fileHandler = new FileHandler(logFile.toString(), true);
             fileHandler.setFormatter(new SimpleFormatter());
             fileHandler.setLevel(Level.INFO);
             ROOT_LOGGER.addHandler(fileHandler);
             ROOT_LOGGER.setLevel(Level.INFO);
         } catch (IOException e) {
-            ROOT_LOGGER.log(Level.WARNING, "Не удалось создать файл лога build/logs/web-test.log", e);
+            ROOT_LOGGER.log(Level.WARNING, "Не удалось создать файл лога "
+                    + System.getProperty("test.logFile", "build/logs/ui-test.log"), e);
         }
     }
 
