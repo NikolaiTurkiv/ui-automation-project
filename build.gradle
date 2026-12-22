@@ -39,6 +39,7 @@ tasks.named('test', Test) {
 tasks.register('mobileTest', Test) {
     description = 'Runs the Wikipedia Android UI tests'
     group = 'verification'
+    outputs.upToDateWhen { false }
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     systemProperty 'test.logFile', layout.buildDirectory.file('logs/mobile-test.log').get().asFile.absolutePath

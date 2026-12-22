@@ -11,18 +11,16 @@ import ru.testautomation.logging.TestLog;
 
 public class WikipediaArticlePage {
     private static final Logger LOGGER = TestLog.getLogger(WikipediaArticlePage.class);
-    private static final By ARTICLE_TITLE = By.id("org.wikipedia:id/view_page_title_text");
+    private static final By ARTICLE_CONTENT = By.className("android.webkit.WebView");
     private final WebDriverWait wait;
 
     public WikipediaArticlePage(AndroidDriver driver) {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(25));
     }
 
-    public String title() {
-        LOGGER.info("Шаг: ожидаю заголовок открытой статьи");
-        WebElement title = wait.until(ExpectedConditions.visibilityOfElementLocated(ARTICLE_TITLE));
-        String value = title.getText().trim();
-        LOGGER.info(() -> "Шаг: заголовок статьи — «" + value + "»");
-        return value;
+    public void waitUntilOpened() {
+        LOGGER.info("Шаг: ожидаю содержимое открытой статьи");
+        WebElement article = wait.until(ExpectedConditions.visibilityOfElementLocated(ARTICLE_CONTENT));
+        LOGGER.info(() -> "Шаг: содержимое статьи открыто, WebView отображается=" + article.isDisplayed());
     }
 }

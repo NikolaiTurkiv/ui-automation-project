@@ -19,6 +19,14 @@ import ru.testautomation.logging.TestLog;
 public abstract class MobileTestBase {
     private static final Logger LOGGER = TestLog.getLogger(MobileTestBase.class);
     protected AndroidDriver driver;
+    private static final By ONBOARDING_SKIP = By.xpath(
+            "//*[@text='Пропустить' or @content-desc='Пропустить' or @text='Skip' or @content-desc='Skip']");
+    private static final By ONBOARDING_FORWARD = By.xpath(
+            "//*[@text='Вперёд' or @content-desc='Вперёд' or @text='Forward' or @content-desc='Forward']");
+    private static final By ONBOARDING_NEXT = By.xpath(
+            "//*[@text='Далее' or @content-desc='Далее' or @text='Next' or @content-desc='Next']");
+    private static final By CLOSE_PROMPT = By.xpath(
+            "//*[@text='Закрыть' or @content-desc='Закрыть' or @text='Close' or @content-desc='Close']");
 
     @BeforeMethod(alwaysRun = true)
     public void startApp(Method testMethod) throws MalformedURLException {
@@ -32,6 +40,7 @@ public abstract class MobileTestBase {
                 .setDeviceName(deviceName)
                 .setAppPackage(TestConfig.get("android.appPackage", "org.wikipedia"))
                 .setAppActivity(TestConfig.get("android.appActivity", "org.wikipedia.main.MainActivity"))
+                .setNoReset(true)
                 .setAutoGrantPermissions(true);
         String udid = TestConfig.get("android.udid", "");
         if (!udid.isBlank()) options.setUdid(udid);
@@ -49,24 +58,31 @@ public abstract class MobileTestBase {
     }
 
     private void dismissOnboardingIfPresent() {
-        By skipButton = By.id("org.wikipedia:id/fragment_onboarding_skip_button");
-        By nextButton = By.id("org.wikipedia:id/fragment_onboarding_forward_button");
-        for (int step = 1; step <= 5; step++) {
-            WebElement skip = firstVisible(skipButton);
-            if (skip != null) {
-                LOGGER.info("Шаг: пропускаю приветственный экран Wikipedia");
-                skip.click();
-                return;
+        for (int step = 1; step <= 10; step++) {
+            String activity = driver.currentActivity();
+            boolean onboardingActivity = activity != null && activity.toLowerCase().contains("onboarding");
+            WebElement action;
+
+            if (onboardingActivity) {
+                action = firstVisible(ONBOARDING_SKIP);
+                if (action == null) action = firstVisible(ONBOARDING_FORWARD);
+                if (action == null) action = firstVisible(ONBOARDING_NEXT);
+                if (action == null) {
+                    LOGGER.warning("Wikipedia находится в онбординге, но кнопка продолжения не найдена. Activity=" + activity);
+                    return;
+                }
+                LOGGER.info("Шаг: прохожу экран онбординга " + step + ", activity=" + activity);
+            } else {
+                action = firstVisible(CLOSE_PROMPT);
+                if (action == null) {
+                    LOGGER.info("Шаг: онбординг и стартовые промо-окна закрыты");
+                    return;
+                }
+                LOGGER.info("Шаг: закрываю стартовое промо-окно Wikipedia");
             }
-            WebElement next = firstVisible(nextButton);
-            if (next == null) {
-                LOGGER.info("Шаг: приветственный экран не отображается");
-                return;
-            }
-            LOGGER.info("Шаг: прохожу приветственный экран " + step);
-            next.click();
+            action.click();
         }
-        LOGGER.info("Шаг: завершил обработку приветственных экранов");
+        LOGGER.warning("Достигнут лимит экранов онбординга/промо Wikipedia");
     }
 
     private WebElement firstVisible(By locator) {
